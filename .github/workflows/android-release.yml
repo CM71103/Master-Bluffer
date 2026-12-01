@@ -23,6 +23,22 @@ jobs:
         with:
           channel: stable
 
+      - name: Restore signing key
+        working-directory: bluff_master/android
+        env:
+          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASS: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          KEY_PASS: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "RELEASE_KEYSTORE_BASE64 not set - building debug-signed"
+            exit 0
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > app/bluff-release.jks
+          printf 'storeFile=bluff-release.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$STORE_PASS" "$KEY_ALIAS" "$KEY_PASS" > key.properties
+
       - name: Build release APK
         working-directory: bluff_master
         run: flutter pub get && flutter build apk --release
