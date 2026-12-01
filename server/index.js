@@ -71,7 +71,7 @@ app.get('/',(req,res)=>{
   <p class="eyebrow">SOCIAL DEDUCTION · 4–10 PLAYERS</p>
   <h1>Everyone gets a word. One of them is a bluff.</h1>
   <p>Bluff Master server is running. Install the Android build, start a private room and share one six-letter code.</p>
-  ${hasApk?'<p class="hint">Android build is ready at <code>/download</code> on this server — open that address for the install steps.</p>':'<p>The APK has not been built yet.</p>'}
+  ${hasApk?'<a class="btn" href="/download">Install the Android app</a>':'<p>The APK has not been built yet.</p>'}
   <div class="meta"><span class="pill ${mongo.isConnected()?'ok':''}">${mongo.isConnected()?'MongoDB connected':'in-memory (no MongoDB)'}</span><span class="pill">Socket.IO backend</span></div>
 </div></body></html>`);
 });
@@ -129,7 +129,7 @@ app.get('/download',(req,res)=>{
     <li>Sign in with Google or play as a guest, then share your six-letter room code.</li>
   </ol>
   ${hasApk
-    ? '<code class="path">/download/app-release.apk</code><p class="hint">Open that address on the phone to start the download.</p>'
+    ? '<a class="btn" href="/download/app-release.apk" download>Download the APK</a>'
     : '<p>The APK has not been built yet, so there is nothing to download.</p>'}
   <div class="meta">
     <span class="pill">${size}</span>
