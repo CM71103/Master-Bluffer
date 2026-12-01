@@ -5,7 +5,9 @@
   "description": "Socket.IO and REST backend for Bluff Master",
   "main": "index.js",
   "scripts": {
-    "start": "node index.js"
+    "start": "node index.js",
+    "sync-words": "node word_source.js",
+    "test": "node --experimental-test-module-mocks --test"
   },
   "engines": {
     "node": ">=18"

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/semantics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'screens/splash_screen.dart';
@@ -21,6 +23,10 @@ void main() async {
     debugPrint('Firebase FAILED $e');
   }
   await NotificationService.instance.init();
+  // On the web there is no native accessibility bridge, so the semantics tree
+  // is only built after a tap on Flutter's hidden button. Turn it on up front
+  // so screen readers and search engines can read the interface.
+  if (kIsWeb) SemanticsBinding.instance.ensureSemantics();
   runApp(const BluffMasterApp());
 }
 
@@ -55,6 +61,7 @@ class AuthGate extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (Firebase.apps.isEmpty) return const _StartupFailure();
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
@@ -63,6 +70,44 @@ class AuthGate extends StatelessWidget {
         }
         return snapshot.hasData ? const HomeScreen() : const LoginScreen();
       },
+    );
+  }
+}
+
+/// Shown instead of a red screen when Firebase could not start (missing
+/// google-services.json, no network on first run, unsupported platform).
+class _StartupFailure extends StatelessWidget {
+  const _StartupFailure();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: T.bg,
+      body: SafeArea(
+        child: ResponsiveBody(
+          maxWidth: 440,
+          child: Padding(
+            padding: const EdgeInsets.all(S.xl),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Eyebrow('Start-up'),
+                const SizedBox(height: S.md),
+                const Text('Bluff Master could not start.',
+                    style: Type.headline),
+                const SizedBox(height: S.md),
+                Text(
+                  'Firebase did not initialise on this device, so sign-in and '
+                  'match history are unavailable. Reinstall the app, or check '
+                  'the connection and try again.',
+                  style: Type.body.copyWith(color: T.muted),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

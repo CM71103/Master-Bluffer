@@ -72,6 +72,14 @@ MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>/
 MONGODB_DB=bluff_master
 ```
 
+Word pairs are partly fetched from the [Datamuse API](https://www.datamuse.com/api/) and cached in MongoDB. The server refreshes that cache on boot when it is older than `WORD_SYNC_HOURS` (default 24) and re-checks hourly; run `npm --prefix server run sync-words` to refresh on demand. Set `WORD_SYNC_ENABLED=false` to turn it off, or `WORDS_API_URL` to point at a mirror. Without MongoDB the game uses the curated `server/word_bank.js` pairs only.
+
+Run the server tests (offline; the API and database are stubbed):
+
+```bash
+npm --prefix server test
+```
+
 **Terminal 2: start the Flutter app**
 
 ```bash

@@ -83,6 +83,43 @@ async function randomWordPair(category = DEFAULT_CATEGORY) {
   return nextBankedPair(category);
 }
 
+/** Cache API-fetched [team, imposter] pairs. Returns how many rows were new. */
+async function cacheWordPairs(pairs) {
+  if (!db || !pairs.length) return 0;
+  try {
+    const now = new Date();
+    const result = await db.collection('words').bulkWrite(pairs.map(({ category, team, imposter }) => ({
+      updateOne: {
+        filter: { category, team, imposter },
+        update: { $setOnInsert: { category, team, imposter, source: 'datamuse', addedAt: now } },
+        upsert: true,
+      },
+    })), { ordered: false });
+    return result.upsertedCount;
+  } catch (e) {
+    console.log('cacheWordPairs failed:', e.message);
+    return 0;
+  }
+}
+
+/** When the API cache was last refreshed, or null. */
+async function wordSyncState() {
+  if (!db) return null;
+  const doc = await db.collection('meta').findOne({ _id: 'wordSync' });
+  return doc ? doc.lastSync : null;
+}
+
+async function markWordSync(added) {
+  if (!db) return;
+  try {
+    await db.collection('meta').updateOne(
+      { _id: 'wordSync' },
+      { $set: { lastSync: new Date(), added } },
+      { upsert: true },
+    );
+  } catch (e) { console.log('markWordSync failed:', e.message); }
+}
+
 async function saveRoom(room) {
   if (!db) return;
   try {
@@ -171,4 +208,5 @@ async function recentGames() {
 module.exports = {
   connect, isConnected, randomWordPair, saveRoom, deleteRoom, saveGame,
   history, deleteGame, leaderboard, recentGames,
+  cacheWordPairs, wordSyncState, markWordSync,
 };

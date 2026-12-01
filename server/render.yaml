@@ -11,3 +11,5 @@ services:
         sync: false
       - key: MONGODB_DB
         value: bluff_master
+      - key: WORD_SYNC_HOURS
+        value: "24"
