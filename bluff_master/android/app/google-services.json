@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "883473585633-3vr7oenaa215c22o7gs2bs9q5i986390.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.bluff_master",
+            "certificate_hash": "3736615466be37179fd00051e0541abcd0a114d7"
+          }
+        },
+        {
           "client_id": "883473585633-fr9iijd98ten2pt610opvocg9tp54nje.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

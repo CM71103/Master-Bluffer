@@ -49,7 +49,7 @@ app.get('/',(req,res)=>{
   .mark{width:26px;height:26px;border-radius:6px;background:#E8B33A;color:#191307;
         font-weight:900;display:grid;place-items:center;font-size:15px}
   .brand span{font-size:12px;font-weight:700;letter-spacing:2.6px}
-  .eyebrow{font-size:11px;font-weight:700;letter-spacing:1.7px;color:#E8B33A;margin:0 0 12px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:1.5px;color:#E8B33A;margin:0 0 12px}
   h1{margin:0 0 12px;font-size:32px;line-height:1.05;letter-spacing:-1.2px;color:#F7F4EC}
   p{color:#9CA2AE;font-size:15px;line-height:1.5;margin:0 0 20px}
   .btn{display:block;width:100%;text-align:center;background:#E8B33A;color:#191307;border:0;cursor:pointer;
@@ -57,8 +57,8 @@ app.get('/',(req,res)=>{
   .btn:hover{background:#f0c158}
   .btn:focus-visible{outline:2px solid #F2EFE8;outline-offset:3px}
   .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-  .pill{border:1px solid #2E323D;border-radius:10px;padding:4px 10px;font-size:10px;
-        letter-spacing:1.1px;font-weight:700;color:#9CA2AE}
+  .pill{border:1px solid #2E323D;border-radius:10px;padding:5px 10px;font-size:12px;
+        letter-spacing:0.6px;font-weight:700;color:#9CA2AE}
   .pill.ok{color:#6FD39B;border-color:rgba(111,211,155,.42)}
   code{color:#E8B33A}
   .path{display:block;background:#22252E;border:1px solid #2E323D;border-radius:10px;
@@ -100,7 +100,7 @@ app.get('/download',(req,res)=>{
   .mark{width:26px;height:26px;border-radius:6px;background:#E8B33A;color:#191307;
         font-weight:900;display:grid;place-items:center;font-size:15px}
   .brand span{font-size:12px;font-weight:700;letter-spacing:2.6px}
-  .eyebrow{font-size:11px;font-weight:700;letter-spacing:1.7px;color:#E8B33A;margin:0 0 12px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:1.5px;color:#E8B33A;margin:0 0 12px}
   h1{margin:0 0 12px;font-size:30px;line-height:1.06;letter-spacing:-1.1px;color:#F7F4EC}
   p{color:#9CA2AE;font-size:15px;line-height:1.5;margin:0 0 20px}
   ol{color:#F2EFE8;font-size:14px;line-height:1.55;padding-left:20px;margin:0 0 20px}
@@ -110,8 +110,8 @@ app.get('/download',(req,res)=>{
   .btn:hover{background:#f0c158}
   .btn:focus-visible,.back:focus-visible{outline:2px solid #F2EFE8;outline-offset:3px}
   .meta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
-  .pill{border:1px solid #2E323D;border-radius:10px;padding:4px 10px;font-size:10px;
-        letter-spacing:1.1px;font-weight:700;color:#9CA2AE}
+  .pill{border:1px solid #2E323D;border-radius:10px;padding:5px 10px;font-size:12px;
+        letter-spacing:0.6px;font-weight:700;color:#9CA2AE}
   .back{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:#E8B33A;font-size:13px;font-weight:600}
   .path{display:block;background:#22252E;border:1px solid #2E323D;border-radius:10px;
         padding:11px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
