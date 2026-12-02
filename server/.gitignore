@@ -3,3 +3,5 @@ node_modules/
 .env.*
 !.env.example
 npm-debug.log*
+# published copy of the Flutter build, recreated by the server on start
+public/app-release.apk

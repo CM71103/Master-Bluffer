@@ -35,10 +35,12 @@ app.get('/health',(req,res)=>res.json({ok:true,mongo:mongo.isConnected()}));
 // Landing page so the preview host shows the service instead of a 404.
 app.get('/',(req,res)=>{
   const hasApk = fs.existsSync(APK_PATH);
-  res.type('html').send(`<!doctype html>
+  res.set('Cache-Control','no-store').type('html').send(`<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bluff Master</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   *,*::before,*::after{box-sizing:border-box}
   body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#101116;color:#F2EFE8;
@@ -47,7 +49,7 @@ app.get('/',(req,res)=>{
         box-shadow:0 14px 32px rgba(0,0,0,.6)}
   .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
   .mark{width:26px;height:26px;border-radius:6px;background:#E8B33A;color:#191307;
-        font-weight:900;display:grid;place-items:center;font-size:15px}
+        font-weight:900;display:grid;place-items:center;font-size:15px;object-fit:cover}
   .brand span{font-size:12px;font-weight:700;letter-spacing:2.6px}
   .eyebrow{font-size:12px;font-weight:700;letter-spacing:1.5px;color:#E8B33A;margin:0 0 12px}
   h1{margin:0 0 12px;font-size:32px;line-height:1.05;letter-spacing:-1.2px;color:#F7F4EC}
@@ -67,11 +69,11 @@ app.get('/',(req,res)=>{
   .hint{color:#9CA2AE;font-size:13px;line-height:1.5;margin:12px 0 0}
 </style></head>
 <body><div class="card">
-  <div class="brand"><div class="mark">B</div><span>BLUFF MASTER</span></div>
+  <div class="brand"><img class="mark" src="/icon-192.png" alt="" width="26" height="26"><span>BLUFF MASTER</span></div>
   <p class="eyebrow">SOCIAL DEDUCTION · 4–10 PLAYERS</p>
   <h1>Everyone gets a word. One of them is a bluff.</h1>
   <p>Bluff Master server is running. Install the Android build, start a private room and share one six-letter code.</p>
-  ${hasApk?'<a class="btn" href="/download">Install the Android app</a>':'<p>The APK has not been built yet.</p>'}
+  ${hasApk?'<a class="btn" href="/download/">Install the Android app</a>':'<p>The APK has not been built yet.</p>'}
   <div class="meta"><span class="pill ${mongo.isConnected()?'ok':''}">${mongo.isConnected()?'MongoDB connected':'in-memory (no MongoDB)'}</span><span class="pill">Socket.IO backend</span></div>
 </div></body></html>`);
 });
@@ -80,65 +82,29 @@ const path = require('path');
 const fs = require('fs');
 const APK_PATH = process.env.APK_PATH ||
   path.join(__dirname,'..','bluff_master','build','app','outputs','flutter-apk','app-release.apk');
-// The install page. It is a real page, so the landing page never links
-// straight at a binary.
-app.get('/download',(req,res)=>{
-  const hasApk = fs.existsSync(APK_PATH);
-  const bytes = hasApk ? fs.statSync(APK_PATH).size : 0;
-  const size = bytes ? (bytes/1048576).toFixed(1)+' MB' : 'not built yet';
-  res.type('html').send(`<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Install Bluff Master</title>
-<style>
-  *,*::before,*::after{box-sizing:border-box}
-  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#101116;color:#F2EFE8;
-       margin:0;display:grid;place-items:center;min-height:100vh;padding:24px}
-  .card{background:#181A21;border:1px solid #2E323D;border-radius:20px;padding:32px 24px;max-width:440px;width:100%;
-        box-shadow:0 14px 32px rgba(0,0,0,.6)}
-  .brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}
-  .mark{width:26px;height:26px;border-radius:6px;background:#E8B33A;color:#191307;
-        font-weight:900;display:grid;place-items:center;font-size:15px}
-  .brand span{font-size:12px;font-weight:700;letter-spacing:2.6px}
-  .eyebrow{font-size:12px;font-weight:700;letter-spacing:1.5px;color:#E8B33A;margin:0 0 12px}
-  h1{margin:0 0 12px;font-size:30px;line-height:1.06;letter-spacing:-1.1px;color:#F7F4EC}
-  p{color:#9CA2AE;font-size:15px;line-height:1.5;margin:0 0 20px}
-  ol{color:#F2EFE8;font-size:14px;line-height:1.55;padding-left:20px;margin:0 0 20px}
-  li{margin-bottom:8px}
-  .btn{display:block;width:100%;text-align:center;background:#E8B33A;color:#191307;border:0;cursor:pointer;
-        font:inherit;font-weight:700;font-size:16px;padding:16px;border-radius:10px;margin:0 0 10px}
-  .btn:hover{background:#f0c158}
-  .btn:focus-visible,.back:focus-visible{outline:2px solid #F2EFE8;outline-offset:3px}
-  .meta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
-  .pill{border:1px solid #2E323D;border-radius:10px;padding:5px 10px;font-size:12px;
-        letter-spacing:0.6px;font-weight:700;color:#9CA2AE}
-  .back{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:#E8B33A;font-size:13px;font-weight:600}
-  .path{display:block;background:#22252E;border:1px solid #2E323D;border-radius:10px;
-        padding:11px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;
-        color:#F2EFE8;word-break:break-all;user-select:all}
-  .hint{color:#9CA2AE;font-size:13px;line-height:1.5;margin:10px 0 0}
-</style></head>
-<body><div class="card">
-  <div class="brand"><div class="mark">B</div><span>BLUFF MASTER</span></div>
-  <p class="eyebrow">ANDROID BUILD · ${size}</p>
-  <h1>Install it on the phone you play with.</h1>
-  <p>Bluff Master needs Android 6 or newer. The download starts as soon as you tap the button.</p>
-  <ol>
-    <li>Tap the download button below.</li>
-    <li>Open the file when it finishes, and allow installs from your browser if Android asks.</li>
-    <li>Sign in with Google or play as a guest, then share your six-letter room code.</li>
-  </ol>
-  ${hasApk
-    ? '<a class="btn" href="/download/app-release.apk" download>Download the APK</a>'
-    : '<p>The APK has not been built yet, so there is nothing to download.</p>'}
-  <div class="meta">
-    <span class="pill">${size}</span>
-    <span class="pill">Version 1.0.0</span>
-    <span class="pill">${mongo.isConnected()?'MongoDB connected':'in-memory (no MongoDB)'}</span>
-  </div>
-  <p style="margin-top:22px"><a class="back" href="/">&larr; Back to the game</a></p>
-</div></body></html>`);
-});
+// Publish the build next to the pages so the APK is a real file the site serves,
+// not only a route. Re-copied whenever the build changes size.
+const PUBLIC_APK = path.join(__dirname,'public','app-release.apk');
+try {
+  if (fs.existsSync(APK_PATH)) {
+    const srcSize = fs.statSync(APK_PATH).size;
+    const dstSize = fs.existsSync(PUBLIC_APK) ? fs.statSync(PUBLIC_APK).size : -1;
+    if (srcSize !== dstSize) fs.copyFileSync(APK_PATH, PUBLIC_APK);
+  }
+} catch (e) { console.log('apk publish skipped:', e.message); }
+// App icon, shared by the site tab and the iOS home-screen bookmark.
+const ICON_DIR = path.join(__dirname,'public');
+const sendIcon = (name)=>(req,res)=>{
+  const file = path.join(ICON_DIR,name);
+  if(!fs.existsSync(file)){ res.status(404).end(); return; }
+  res.type('png').sendFile(file);
+};
+app.get('/icon-192.png',sendIcon('icon-192.png'));
+app.get('/favicon-32.png',sendIcon('favicon-32.png'));
+app.get('/apple-touch-icon.png',sendIcon('apple-touch-icon.png'));
+// The install page and the APK are files on disk, served straight from public.
+app.get('/download',(req,res)=>res.sendFile(path.join(__dirname,'public','download','index.html')));
+app.use(express.static(ICON_DIR));
 
 app.get('/download/app-release.apk',(req,res)=>{
   if(!fs.existsSync(APK_PATH)){ res.redirect(302,'/'); return; }
